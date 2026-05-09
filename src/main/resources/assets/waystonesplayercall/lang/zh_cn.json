@@ -1,0 +1,13 @@
+{
+  "itemGroup.waystonesplayercall": "Example Mod Tab",
+  "block.waystonesplayercall.example_block": "Example Block",
+  "item.waystonesplayercall.example_item": "Example Item",
+
+  "waystonesplayercall.configuration.title": "WaystonesPlayerCall Configs",
+  "waystonesplayercall.configuration.section.waystonesplayercall.common.toml": "WaystonesPlayerCall Configs",
+  "waystonesplayercall.configuration.section.waystonesplayercall.common.toml.title": "WaystonesPlayerCall Configs",
+  "waystonesplayercall.configuration.items": "Item List",
+  "waystonesplayercall.configuration.logDirtBlock": "Log Dirt Block",
+  "waystonesplayercall.configuration.magicNumberIntroduction": "Magic Number Text",
+  "waystonesplayercall.configuration.magicNumber": "Magic Number"
+}

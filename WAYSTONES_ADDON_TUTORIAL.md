@@ -309,61 +309,77 @@ dependencies {
 如果以后你把 `mod_id` 改成 `waystones_player_call`，资源目录也要跟着改。
 
 ```text
-src/main/java/com/nekocoffee/waystonesplayercall/
-├── WaystonesPlayerCall.java
-├── WaystonesPlayerCallClient.java
-├── client/
-│   ├── ModScreens.java
-│   └── screen/
-│       └── PlayerSelectionScreen.java
-├── command/
-│   └── PlayerCallCommands.java
-├── compat/
-│   └── waystones/
-│       └── WaystonesBridge.java
-├── config/
-│   └── PlayerCallConfig.java
-├── core/
-│   ├── PlayerTeleportExecutor.java
-│   ├── PlayerTeleportPermissionService.java
-│   ├── PlayerTeleportRequestManager.java
-│   └── PlayerTeleportSafetyResolver.java
-├── item/
-│   ├── ModItems.java
-│   └── PlayerCallItem.java
-├── menu/
-│   ├── ModMenus.java
-│   └── PlayerSelectionMenu.java
-├── network/
-│   ├── ModNetworking.java
-│   ├── ClientboundTeleportRequestPacket.java
-│   ├── ServerboundTeleportToPlayerPacket.java
-│   └── ServerboundRespondTeleportRequestPacket.java
-├── store/
-│   ├── PlayerTeleportSettings.java
-│   └── PlayerTeleportStore.java
-└── util/
-    └── PlayerSelectionEntry.java
-```
-
-资源目录建议如下：
-
-```text
-src/main/templates/
-└── META-INF/
-    └── neoforge.mods.toml
-
-src/main/resources/
-├── assets/waystonesplayercall/
-│   ├── lang/
-│   │   ├── en_us.json
-│   │   └── zh_cn.json
-│   ├── models/
-│   ├── textures/
-│   └── sounds.json
-└── data/waystonesplayercall/
-    ├── recipes/
-    └── loot_modifiers/
+WaystonesPlayerCall/
+├── build.gradle
+├── gradle.properties
+├── settings.gradle
+├── gradlew
+├── gradlew.bat
+├── gradle/
+│   └── wrapper/
+│       ├── gradle-wrapper.jar
+│       └── gradle-wrapper.properties
+└── src/
+    └── main/
+        ├── java/
+        │   └── com/nekocoffee/waystonesplayercall/
+        │       ├── WaystonesPlayerCall.java
+        │       ├── WaystonesPlayerCallClient.java
+        │       ├── client/
+        │       │   ├── ModScreens.java
+        │       │   └── screen/
+        │       │       └── PlayerSelectionScreen.java
+        │       ├── command/
+        │       │   └── PlayerCallCommands.java
+        │       ├── compat/
+        │       │   └── waystones/
+        │       │       └── WaystonesBridge.java
+        │       ├── config/
+        │       │   └── PlayerCallConfig.java
+        │       ├── core/
+        │       │   ├── PlayerTeleportExecutor.java
+        │       │   ├── PlayerTeleportPermissionService.java
+        │       │   ├── PlayerTeleportRequestManager.java
+        │       │   └── PlayerTeleportSafetyResolver.java
+        │       ├── item/
+        │       │   ├── ModItems.java
+        │       │   └── PlayerCallItem.java
+        │       ├── menu/
+        │       │   ├── ModMenus.java
+        │       │   └── PlayerSelectionMenu.java
+        │       ├── network/
+        │       │   ├── ModNetworking.java
+        │       │   ├── ClientboundTeleportRequestPacket.java
+        │       │   ├── ServerboundTeleportToPlayerPacket.java
+        │       │   ├── ServerboundRespondTeleportRequestPacket.java
+        │       │   └── payload/
+        │       │       └── PlayerSelectionEntry.java
+        │       ├── registry/
+        │       │   └── ModCreativeTabs.java
+        │       ├── store/
+        │       │   ├── PlayerTeleportSettings.java
+        │       │   └── PlayerTeleportStore.java
+        │       └── util/
+        │           └── PlayerListProvider.java
+        ├── resources/
+        │   ├── assets/waystonesplayercall/
+        │   │   ├── lang/
+        │   │   │   ├── en_us.json
+        │   │   │   └── zh_cn.json
+        │   │   ├── models/
+        │   │   │   └── item/
+        │   │   │       └── player_call.json
+        │   │   ├── textures/
+        │   │   │   └── item/
+        │   │   │       └── player_call.png
+        │   │   └── sounds.json
+        │   └── data/waystonesplayercall/
+        │       ├── recipes/
+        │       │   └── player_call.json
+        │       └── loot_modifiers/
+        └── templates/
+            └── META-INF/
+                └── neoforge.mods.toml
 ```
 
 注意：`neoforge.mods.toml` 在 `src/main/templates`，不是 `src/main/resources`。这是 ModDevGradle 新模板的正常结构。
