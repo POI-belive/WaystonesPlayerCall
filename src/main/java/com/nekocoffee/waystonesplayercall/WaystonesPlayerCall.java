@@ -31,65 +31,65 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-// The value here should match an entry in the META-INF/neoforge.mods.toml file
+// 这里的值需要和 META-INF/neoforge.mods.toml 中的 modId 保持一致
 @Mod(WaystonesPlayerCall.MODID)
 public class WaystonesPlayerCall {
-    // Define mod id in a common place for everything to reference
+    // 在统一位置定义 mod id，方便其它地方引用
     public static final String MODID = "waystonesplayercall";
-    // Directly reference a slf4j logger
+    // 直接引用一个 slf4j 日志记录器
     public static final Logger LOGGER = LogUtils.getLogger();
-    // Create a Deferred Register to hold Blocks which will all be registered under the "waystonesplayercall" namespace
+    // 创建用于注册方块的 Deferred Register，所有方块都会注册到 "waystonesplayercall" 命名空间下
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
-    // Create a Deferred Register to hold Items which will all be registered under the "waystonesplayercall" namespace
+    // 创建用于注册物品的 Deferred Register，所有物品都会注册到 "waystonesplayercall" 命名空间下
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
-    // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "waystonesplayercall" namespace
+    // 创建用于注册创造模式物品栏标签页的 Deferred Register，所有标签页都会注册到 "waystonesplayercall" 命名空间下
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
-    // Creates a new Block with the id "waystonesplayercall:example_block", combining the namespace and path
+    // 创建一个 id 为 "waystonesplayercall:example_block" 的新方块，由命名空间和路径组合而成
     public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", p -> p.mapColor(MapColor.STONE));
-    // Creates a new BlockItem with the id "waystonesplayercall:example_block", combining the namespace and path
+    // 创建一个 id 为 "waystonesplayercall:example_block" 的新方块物品，由命名空间和路径组合而成
     public static final DeferredItem<BlockItem> EXAMPLE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("example_block", EXAMPLE_BLOCK);
 
-    // Creates a new food item with the id "waystonesplayercall:example_id", nutrition 1 and saturation 2
+    // 创建一个 id 为 "waystonesplayercall:example_id" 的新食物物品，营养值为 1，饱和度为 2
     public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", p -> p.food(new FoodProperties.Builder()
             .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
 
-    // Creates a creative tab with the id "waystonesplayercall:example_tab" for the example item, that is placed after the combat tab
+    // 为示例物品创建一个 id 为 "waystonesplayercall:example_tab" 的创造模式标签页，并放在战斗标签页之后
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.waystonesplayercall")) //The language key for the title of your CreativeModeTab
+            .title(Component.translatable("itemGroup.waystonesplayercall")) // 创造模式标签页标题对应的语言文件 key
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
-                output.accept(EXAMPLE_ITEM.get()); // Add the example item to the tab. For your own tabs, this method is preferred over the event
+                output.accept(EXAMPLE_ITEM.get()); // 将示例物品加入标签页；自定义标签页时优先使用这种方式，而不是事件
             }).build());
 
-    // The constructor for the mod class is the first code that is run when your mod is loaded.
-    // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
+    // 模组类的构造方法是模组加载时最先执行的代码。
+    // FML 会识别 IEventBus 或 ModContainer 等参数类型，并自动传入对应对象。
     public WaystonesPlayerCall(IEventBus modEventBus, ModContainer modContainer) {
-        // Register the commonSetup method for modloading
+        // 注册 commonSetup 方法，让它在模组加载流程中执行
         modEventBus.addListener(this::commonSetup);
 
-        // Register the Deferred Register to the mod event bus so blocks get registered
+        // 将方块 Deferred Register 注册到模组事件总线，让方块完成注册
         BLOCKS.register(modEventBus);
-        // Register the Deferred Register to the mod event bus so items get registered
+        // 将物品 Deferred Register 注册到模组事件总线，让物品完成注册
         ITEMS.register(modEventBus);
-        // Register the Deferred Register to the mod event bus so tabs get registered
+        // 将创造模式标签页 Deferred Register 注册到模组事件总线，让标签页完成注册
         CREATIVE_MODE_TABS.register(modEventBus);
 
-        // Register ourselves for server and other game events we are interested in.
-        // Note that this is necessary if and only if we want *this* class (WaystonesPlayerCall) to respond directly to events.
-        // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
+        // 将当前类注册到 NeoForge 事件总线，用于监听服务端等游戏事件。
+        // 只有当这个类本身需要直接响应事件时才需要这样做。
+        // 如果这个类里没有类似 onServerStarting() 这种带 @SubscribeEvent 注解的方法，就不需要添加这一行。
         NeoForge.EVENT_BUS.register(this);
 
-        // Register the item to a creative tab
+        // 注册用于把物品加入创造模式标签页的事件监听
         modEventBus.addListener(this::addCreative);
 
-        // Register our mod's ModConfigSpec so that FML can create and load the config file for us
+        // 注册本模组的 ModConfigSpec，让 FML 自动创建并加载配置文件
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        // Some common setup code
+        // 一些通用初始化代码
         LOGGER.info("HELLO FROM COMMON SETUP");
 
         if (Config.LOG_DIRT_BLOCK.getAsBoolean()) {
@@ -101,17 +101,17 @@ public class WaystonesPlayerCall {
         Config.ITEM_STRINGS.get().forEach((item) -> LOGGER.info("ITEM >> {}", item));
     }
 
-    // Add the example block item to the building blocks tab
+    // 将示例方块物品加入建筑方块标签页
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(EXAMPLE_BLOCK_ITEM);
         }
     }
 
-    // You can use SubscribeEvent and let the Event Bus discover methods to call
+    // 可以使用 SubscribeEvent，让事件总线自动发现并调用对应方法
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
-        // Do something when the server starts
+        // 服务端启动时执行一些逻辑
         LOGGER.info("HELLO from server starting");
     }
 }

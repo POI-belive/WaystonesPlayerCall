@@ -1,91 +1,90 @@
-# This is an example neoforge.mods.toml file. It contains the data relating to the loading mods.
-# There are several mandatory fields (#mandatory), and many more that are optional (#optional).
-# The overall format is standard TOML format, v0.5.0.
-# Note that there are a couple of TOML lists in this file.
-# Find more information on toml format here:  https://github.com/toml-lang/toml
+# 这是一个示例 neoforge.mods.toml 文件，包含模组加载所需的相关数据。
+# 其中有几个必填字段（#mandatory），也有很多可选字段（#optional）。
+# 整体格式是标准 TOML v0.5.0。
+# 注意，这个文件中包含几个 TOML 列表。
+# TOML 格式的更多信息可以查看：https://github.com/toml-lang/toml
 
-# The license for you mod. This is mandatory metadata and allows for easier comprehension of your redistributive properties.
-# Review your options at https://choosealicense.com/. All rights reserved is the default copyright stance, and is thus the default here.
+# 模组许可证。这是必填元数据，用于说明你的模组是否允许再分发。
+# 可以在 https://choosealicense.com/ 查看许可证选项。默认版权立场是保留所有权利，因此这里也默认如此。
 license="${mod_license}"
 
-# A URL to refer people to when problems occur with this mod
+# 当这个模组出现问题时，引导用户前往的反馈地址
 #issueTrackerURL="https://change.me.to.your.issue.tracker.example.invalid/" #optional
 
-# A list of mods - how many allowed here is determined by the individual mod loader
+# 模组列表；这里允许声明多少个模组由具体模组加载器决定
 [[mods]] #mandatory
 
-# The modid of the mod
+# 模组的 modid
 modId="${mod_id}" #mandatory
 
-# The version number of the mod
+# 模组版本号
 version="${mod_version}" #mandatory
 
-# A display name for the mod
+# 模组显示名称
 displayName="${mod_name}" #mandatory
 
-# A URL to query for updates for this mod. See the JSON update specification https://docs.neoforged.net/docs/misc/updatechecker/
+# 用于查询模组更新的 URL。JSON 更新规范见：https://docs.neoforged.net/docs/misc/updatechecker/
 #updateJSONURL="https://change.me.example.invalid/updates.json" #optional
 
-# A URL for the "homepage" for this mod, displayed in the mod UI
+# 模组主页 URL，会显示在模组界面中
 #displayURL="https://change.me.to.your.mods.homepage.example.invalid/" #optional
 
-# A file name (in the root of the mod JAR) containing a logo for display
+# 模组 Logo 文件名，文件需要位于模组 JAR 根目录
 #logoFile="examplemod.png" #optional
 
-# A text field displayed in the mod UI
+# 显示在模组界面中的致谢文本
 #credits="" #optional
 
-# The authors of the mod, displayed in the mod UI (optional)
+# 模组作者，会显示在模组界面中（可选）
 #authors=""
 
-# The description text for the mod (multi line!) (#mandatory)
+# 模组描述文本，支持多行（必填）
 description='''
 Waystones Player Call 是一个 Waystones 附属模组，新增玩家传唤石功能.
 玩家可以使用专属物品打开在线玩家列表，并传送到目标玩家所在位置.
 '''
 
-# The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
+# [[mixins]] 块用于向 FML 声明 mixin 配置文件，使其能够被加载。
 #[[mixins]]
 #config="${mod_id}.mixins.json"
 
-# The [[accessTransformers]] block allows you to declare where your AT file is.
-# If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
+# [[accessTransformers]] 块用于声明 AT 文件的位置。
+# 如果省略这个块，加载器会尝试从 META-INF/accesstransformer.cfg 加载 AT 文件。
 #[[accessTransformers]]
 #file="META-INF/accesstransformer.cfg"
 
-# The coremods config file path is not configurable and is always loaded from META-INF/coremods.json
+# coremods 配置文件路径不可配置，始终从 META-INF/coremods.json 加载。
 
-# A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
+# 依赖声明；使用点号表示这是某个特定 modid 的依赖配置。依赖块本身是可选的。
 [[dependencies.${mod_id}]] #optional
-    # the modid of the dependency
+    # 被依赖模组的 modid
     modId="neoforge" #mandatory
-    # The type of the dependency. Can be one of "required", "optional", "incompatible" or "discouraged" (case insensitive).
-    # 'required' requires the mod to exist, 'optional' does not
-    # 'incompatible' will prevent the game from loading when the mod exists, and 'discouraged' will show a warning
+    # 依赖类型，可以是 "required"、"optional"、"incompatible" 或 "discouraged"（不区分大小写）。
+    # "required" 表示必须存在该模组，"optional" 表示不强制要求。
+    # "incompatible" 表示如果该模组存在则阻止游戏加载，"discouraged" 表示显示警告。
     type="required" #mandatory
-    # Optional field describing why the dependency is required or why it is incompatible
+    # 可选字段，用于说明为什么需要该依赖，或为什么与其不兼容。
     # reason="..."
-    # The version range of the dependency
+    # 依赖版本范围
     versionRange="[${neo_version},)" #mandatory
-    # An ordering relationship for the dependency.
-    # BEFORE - This mod is loaded BEFORE the dependency
-    # AFTER - This mod is loaded AFTER the dependency
+    # 和该依赖之间的加载顺序关系。
+    # BEFORE - 本模组在依赖之前加载。
+    # AFTER - 本模组在依赖之后加载。
     ordering="NONE"
-    # Side this dependency is applied on - BOTH, CLIENT, or SERVER
+    # 该依赖适用的运行端：BOTH、CLIENT 或 SERVER
     side="BOTH"
 
-# Here's another dependency
+# 另一个依赖声明
 [[dependencies.${mod_id}]]
     modId="minecraft"
     type="required"
-    # This version range declares a minimum of the current minecraft version up to but not including the next major version
+    # 这个版本范围声明了当前 Minecraft 版本的兼容范围。
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
 
-# Features are specific properties of the game environment, that you may want to declare you require. This example declares
-# that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
-# stop your mod loading on the server for example.
+# Features 用于声明你要求的游戏环境特性。下面的示例表示模组需要 GL 3.2 或更高版本。
+# 后续还会添加其它特性。它们会区分运行端，例如声明 OpenGL 要求不会阻止服务端加载模组。
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
 
