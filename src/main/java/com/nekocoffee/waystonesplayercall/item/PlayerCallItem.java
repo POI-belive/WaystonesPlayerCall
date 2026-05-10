@@ -1,4 +1,48 @@
 package com.nekocoffee.waystonesplayercall.item;
 
-public class PlayerCallItem {
+import com.nekocoffee.waystonesplayercall.menu.ModMenus;
+import com.nekocoffee.waystonesplayercall.menu.PlayerSelectionMenu;
+import com.nekocoffee.waystonesplayercall.network.payload.PlayerSelectionEntry;
+import com.nekocoffee.waystonesplayercall.util.PlayerListProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+import java.util.List;
+
+public class PlayerCallItem extends Item {
+    public PlayerCallItem(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.SUCCESS;
+        }
+
+        List<PlayerSelectionEntry> entries = PlayerListProvider.getOnlinePlayers(serverPlayer);
+        serverPlayer.openMenu(
+                new SimpleMenuProvider(
+                        (containerId, inventory, menuPlayer) -> new PlayerSelectionMenu(ModMenus.PLAYER_SELECTION.get(), containerId, entries),
+                        Component.translatable("container.waystonesplayercall.player_selection")
+                ),
+                buffer -> PlayerSelectionMenu.writeEntries(buffer, entries)
+        );
+        level.playSound(null, player.blockPosition(), SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.1f, 2f);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        return true;
+    }
 }

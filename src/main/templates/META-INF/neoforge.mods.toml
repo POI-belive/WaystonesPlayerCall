@@ -1,5 +1,5 @@
 # 这是一个示例 neoforge.mods.toml 文件，包含模组加载所需的相关数据。
-# 其中有几个必填字段（#mandatory），也有很多可选字段（#optional）。
+# 其中有几个必填字段（标记为“必填”），也有很多可选字段（标记为“可选”）。
 # 整体格式是标准 TOML v0.5.0。
 # 注意，这个文件中包含几个 TOML 列表。
 # TOML 格式的更多信息可以查看：https://github.com/toml-lang/toml
@@ -9,31 +9,31 @@
 license="${mod_license}"
 
 # 当这个模组出现问题时，引导用户前往的反馈地址
-#issueTrackerURL="https://change.me.to.your.issue.tracker.example.invalid/" #optional
+#issueTrackerURL="https://change.me.to.your.issue.tracker.example.invalid/" #可选
 
 # 模组列表；这里允许声明多少个模组由具体模组加载器决定
-[[mods]] #mandatory
+[[mods]] #必填
 
 # 模组的 modid
-modId="${mod_id}" #mandatory
+modId="${mod_id}" #必填
 
 # 模组版本号
-version="${mod_version}" #mandatory
+version="${mod_version}" #必填
 
 # 模组显示名称
-displayName="${mod_name}" #mandatory
+displayName="${mod_name}" #必填
 
 # 用于查询模组更新的 URL。JSON 更新规范见：https://docs.neoforged.net/docs/misc/updatechecker/
-#updateJSONURL="https://change.me.example.invalid/updates.json" #optional
+#updateJSONURL="https://change.me.example.invalid/updates.json" #可选
 
 # 模组主页 URL，会显示在模组界面中
-#displayURL="https://change.me.to.your.mods.homepage.example.invalid/" #optional
+#displayURL="https://change.me.to.your.mods.homepage.example.invalid/" #可选
 
 # 模组 Logo 文件名，文件需要位于模组 JAR 根目录
-#logoFile="examplemod.png" #optional
+#logoFile="examplemod.png" #可选
 
 # 显示在模组界面中的致谢文本
-#credits="" #optional
+#credits="" #可选
 
 # 模组作者，会显示在模组界面中（可选）
 #authors=""
@@ -56,20 +56,20 @@ Waystones Player Call 是一个 Waystones 附属模组，新增玩家传唤石�
 # coremods 配置文件路径不可配置，始终从 META-INF/coremods.json 加载。
 
 # 依赖声明；使用点号表示这是某个特定 modid 的依赖配置。依赖块本身是可选的。
-[[dependencies.${mod_id}]] #optional
+[[dependencies.${mod_id}]] #可选
     # 被依赖模组的 modid
-    modId="neoforge" #mandatory
+    modId="neoforge" #必填
     # 依赖类型，可以是 "required"、"optional"、"incompatible" 或 "discouraged"（不区分大小写）。
     # "required" 表示必须存在该模组，"optional" 表示不强制要求。
     # "incompatible" 表示如果该模组存在则阻止游戏加载，"discouraged" 表示显示警告。
-    type="required" #mandatory
+    type="required" #必填
     # 可选字段，用于说明为什么需要该依赖，或为什么与其不兼容。
     # reason="..."
     # 依赖版本范围
-    versionRange="[${neo_version},)" #mandatory
+    versionRange="[${neo_version},)" #必填
     # 和该依赖之间的加载顺序关系。
-    # BEFORE - 本模组在依赖之前加载。
-    # AFTER - 本模组在依赖之后加载。
+    # BEFORE 表示本模组在依赖之前加载。
+    # AFTER 表示本模组在依赖之后加载。
     ordering="NONE"
     # 该依赖适用的运行端：BOTH、CLIENT 或 SERVER
     side="BOTH"
@@ -83,7 +83,7 @@ Waystones Player Call 是一个 Waystones 附属模组，新增玩家传唤石�
     ordering="NONE"
     side="BOTH"
 
-# Features 用于声明你要求的游戏环境特性。下面的示例表示模组需要 GL 3.2 或更高版本。
+# 特性声明用于描述你要求的游戏环境特性。下面的示例表示模组需要 GL 3.2 或更高版本。
 # 后续还会添加其它特性。它们会区分运行端，例如声明 OpenGL 要求不会阻止服务端加载模组。
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"

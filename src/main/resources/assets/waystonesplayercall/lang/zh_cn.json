@@ -1,13 +1,9 @@
 {
-  "itemGroup.waystonesplayercall": "Example Mod Tab",
-  "block.waystonesplayercall.example_block": "Example Block",
-  "item.waystonesplayercall.example_item": "Example Item",
-
-  "waystonesplayercall.configuration.title": "WaystonesPlayerCall Configs",
-  "waystonesplayercall.configuration.section.waystonesplayercall.common.toml": "WaystonesPlayerCall Configs",
-  "waystonesplayercall.configuration.section.waystonesplayercall.common.toml.title": "WaystonesPlayerCall Configs",
-  "waystonesplayercall.configuration.items": "Item List",
-  "waystonesplayercall.configuration.logDirtBlock": "Log Dirt Block",
-  "waystonesplayercall.configuration.magicNumberIntroduction": "Magic Number Text",
-  "waystonesplayercall.configuration.magicNumber": "Magic Number"
+  "itemGroup.waystonesplayercall": "传送石碑：玩家传唤",
+  "item.waystonesplayercall.player_call": "玩家传唤石",
+  "container.waystonesplayercall.player_selection": "选择玩家",
+  "gui.waystonesplayercall.player_selection.no_players_online": "当前没有其他在线玩家。",
+  "chat.waystonesplayercall.player_not_found": "该玩家已不在线。",
+  "chat.waystonesplayercall.teleport_failed": "传送失败。",
+  "chat.waystonesplayercall.teleported_to_player": "已传送到 %s。"
 }

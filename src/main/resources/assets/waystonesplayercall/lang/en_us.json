@@ -1,13 +1,9 @@
 {
-  "itemGroup.waystonesplayercall": "Example Mod Tab",
-  "block.waystonesplayercall.example_block": "Example Block",
-  "item.waystonesplayercall.example_item": "Example Item",
-
-  "waystonesplayercall.configuration.title": "WaystonesPlayerCall Configs",
-  "waystonesplayercall.configuration.section.waystonesplayercall.common.toml": "WaystonesPlayerCall Configs",
-  "waystonesplayercall.configuration.section.waystonesplayercall.common.toml.title": "WaystonesPlayerCall Configs",
-  "waystonesplayercall.configuration.items": "Item List",
-  "waystonesplayercall.configuration.logDirtBlock": "Log Dirt Block",
-  "waystonesplayercall.configuration.magicNumberIntroduction": "Magic Number Text",
-  "waystonesplayercall.configuration.magicNumber": "Magic Number"
+  "itemGroup.waystonesplayercall": "Waystones Player Call",
+  "item.waystonesplayercall.player_call": "Player Call Stone",
+  "container.waystonesplayercall.player_selection": "Select a player",
+  "gui.waystonesplayercall.player_selection.no_players_online": "No other players are online.",
+  "chat.waystonesplayercall.player_not_found": "That player is no longer online.",
+  "chat.waystonesplayercall.teleport_failed": "Teleport failed.",
+  "chat.waystonesplayercall.teleported_to_player": "Teleported to %s."
 }
