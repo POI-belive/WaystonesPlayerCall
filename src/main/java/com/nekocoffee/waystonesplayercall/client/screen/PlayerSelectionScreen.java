@@ -1,5 +1,6 @@
 package com.nekocoffee.waystonesplayercall.client.screen;
 
+import com.nekocoffee.waystonesplayercall.core.PlayerTeleportCostService;
 import com.nekocoffee.waystonesplayercall.menu.PlayerSelectionMenu;
 import com.nekocoffee.waystonesplayercall.network.ServerboundTeleportToPlayerPacket;
 import com.nekocoffee.waystonesplayercall.network.payload.PlayerSelectionEntry;
@@ -10,8 +11,11 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
@@ -25,8 +29,17 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
     private static final int ENTRY_HEIGHT = 22;
     private static final int BUTTON_WIDTH = 200;
     private static final int BUTTON_HEIGHT = 20;
+    private static final Identifier[] ENABLED_LEVEL_SPRITES = new Identifier[]{
+            Identifier.withDefaultNamespace("container/enchanting_table/level_1"),
+            Identifier.withDefaultNamespace("container/enchanting_table/level_2"),
+            Identifier.withDefaultNamespace("container/enchanting_table/level_3")};
+    private static final Identifier[] DISABLED_LEVEL_SPRITES = new Identifier[]{
+            Identifier.withDefaultNamespace("container/enchanting_table/level_1_disabled"),
+            Identifier.withDefaultNamespace("container/enchanting_table/level_2_disabled"),
+            Identifier.withDefaultNamespace("container/enchanting_table/level_3_disabled")};
 
     private List<PlayerSelectionEntry> filteredPlayers;
+    private final List<Button> playerListWidgets = new ArrayList<>();
     private String searchText = "";
     private EditBox searchBox;
     private Button previousPageButton;
@@ -50,11 +63,23 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
         imageHeight = HEADER_HEIGHT + buttonsPerPage * ENTRY_HEIGHT + FOOTER_HEIGHT;
 
         super.init();
-        updateList(false);
+
+        searchBox = new EditBox(font, width / 2 - 99, topPos + HEADER_HEIGHT - 24, 198, 20, Component.empty());
+        searchBox.setValue(searchText);
+        searchBox.setResponder(text -> {
+            searchText = text;
+            pageOffset = 0;
+            updateList();
+        });
+        addRenderableWidget(searchBox);
+        updateList();
     }
 
-    private void updateList(boolean keepSearchFocused) {
-        clearWidgets();
+    private void updateList() {
+        for (Button widget : playerListWidgets) {
+            removeWidget(widget);
+        }
+        playerListWidgets.clear();
 
         String normalizedSearchText = searchText.toLowerCase(Locale.ROOT);
         filteredPlayers = menu.getPlayers().stream()
@@ -64,16 +89,6 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
         int maxPageOffset = Math.max(0, (filteredPlayers.size() - 1) / buttonsPerPage);
         pageOffset = Math.max(0, Math.min(pageOffset, maxPageOffset));
 
-        searchBox = new EditBox(font, width / 2 - 99, topPos + HEADER_HEIGHT - 24, 198, 20, Component.empty());
-        searchBox.setValue(searchText);
-        searchBox.setResponder(text -> {
-            searchText = text;
-            pageOffset = 0;
-            updateList(true);
-        });
-        searchBox.setFocused(keepSearchFocused);
-        addRenderableWidget(searchBox);
-
         int y = topPos + HEADER_HEIGHT;
         for (int i = 0; i < buttonsPerPage; i++) {
             int entryIndex = pageOffset * buttonsPerPage + i;
@@ -82,24 +97,34 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
             }
 
             PlayerSelectionEntry entry = filteredPlayers.get(entryIndex);
-            addRenderableWidget(new PlayerButton(width / 2 - BUTTON_WIDTH / 2, y, entry, button -> selectPlayer(entry)));
+            PlayerButton button = new PlayerButton(width / 2 - BUTTON_WIDTH / 2, y, entry, buttonWidget -> selectPlayer(entry));
+            Player player = Minecraft.getInstance().player;
+            if (player != null) {
+                button.active = PlayerTeleportCostService.canAfford(player, PlayerTeleportCostService.calculateExperienceCost(player, entry));
+            }
+            addPlayerListWidget(button);
             y += ENTRY_HEIGHT;
         }
 
         int pageButtonY = topPos + HEADER_HEIGHT + buttonsPerPage * ENTRY_HEIGHT + (filteredPlayers.isEmpty() ? 0 : 10);
         previousPageButton = Button.builder(Component.translatable("gui.waystonesplayercall.player_selection.previous_page"), button -> {
             pageOffset--;
-            updateList(false);
+            updateList();
         }).pos(width / 2 - 100, pageButtonY).size(95, 20).build();
         previousPageButton.active = pageOffset > 0;
-        addRenderableWidget(previousPageButton);
+        addPlayerListWidget(previousPageButton);
 
         nextPageButton = Button.builder(Component.translatable("gui.waystonesplayercall.player_selection.next_page"), button -> {
             pageOffset++;
-            updateList(false);
+            updateList();
         }).pos(width / 2 + 5, pageButtonY).size(95, 20).build();
         nextPageButton.active = pageOffset < maxPageOffset;
-        addRenderableWidget(nextPageButton);
+        addPlayerListWidget(nextPageButton);
+    }
+
+    private void addPlayerListWidget(Button button) {
+        playerListWidgets.add(button);
+        addRenderableWidget(button);
     }
 
     private void selectPlayer(PlayerSelectionEntry entry) {
@@ -161,6 +186,20 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
             int dimensionWidth = Minecraft.getInstance().font.width(dimension);
             if (Minecraft.getInstance().font.width(getMessage()) < 120 && dimensionWidth < 70) {
                 guiGraphics.drawString(Minecraft.getInstance().font, dimension, getX() + getWidth() - dimensionWidth - 4, getY() + 6, 0xFFFFFFFF);
+            }
+
+            Player player = Minecraft.getInstance().player;
+            if (player != null) {
+                int cost = PlayerTeleportCostService.calculateExperienceCost(player, entry);
+                int levels = PlayerTeleportCostService.calculateLevelCostFromExperiencePoints(player, cost);
+                if (levels > 0) {
+                    boolean canAfford = PlayerTeleportCostService.canAfford(player, cost);
+                    int spriteIndex = Math.max(0, Math.min(levels, 3) - 1);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, canAfford ? ENABLED_LEVEL_SPRITES[spriteIndex] : DISABLED_LEVEL_SPRITES[spriteIndex], getX() + 2, getY() + 2, 16, 16);
+                    if (levels > 3) {
+                        guiGraphics.drawString(Minecraft.getInstance().font, "+", getX() + 17, getY() + 6, 0xFFC8FF8F);
+                    }
+                }
             }
         }
     }

@@ -1,12 +1,13 @@
 package com.nekocoffee.waystonesplayercall.network.payload;
 
+import com.nekocoffee.waystonesplayercall.core.PlayerSelectionTarget;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 
 import java.util.UUID;
 
-public record PlayerSelectionEntry(UUID uuid, String name, Identifier dimension, BlockPos position) {
+public record PlayerSelectionEntry(UUID uuid, String name, Identifier dimension, BlockPos position) implements PlayerSelectionTarget {
     public static PlayerSelectionEntry read(RegistryFriendlyByteBuf buffer) {
         return new PlayerSelectionEntry(
                 buffer.readUUID(),

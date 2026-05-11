@@ -6,6 +6,7 @@
   "gui.waystonesplayercall.player_selection.previous_page": "上一页",
   "gui.waystonesplayercall.player_selection.next_page": "下一页",
   "chat.waystonesplayercall.player_not_found": "该玩家已不在线。",
+  "chat.waystonesplayercall.teleport_cooldown": "还需等待 %s 秒才能再次传送。",
   "chat.waystonesplayercall.teleport_failed": "传送失败。",
   "chat.waystonesplayercall.teleported_to_player": "已传送到 %s。"
 }

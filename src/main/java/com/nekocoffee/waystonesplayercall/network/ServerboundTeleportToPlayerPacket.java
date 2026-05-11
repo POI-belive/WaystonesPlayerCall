@@ -1,6 +1,9 @@
 package com.nekocoffee.waystonesplayercall.network;
 
 import com.nekocoffee.waystonesplayercall.WaystonesPlayerCall;
+import com.nekocoffee.waystonesplayercall.core.PlayerTeleportCooldownService;
+import com.nekocoffee.waystonesplayercall.core.PlayerTeleportCostService;
+import com.nekocoffee.waystonesplayercall.item.ModItems;
 import com.nekocoffee.waystonesplayercall.menu.PlayerSelectionMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
@@ -14,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.Set;
@@ -62,6 +66,18 @@ public record ServerboundTeleportToPlayerPacket(UUID targetPlayerUuid) implement
             return;
         }
 
+        long cooldownMillisLeft = PlayerTeleportCooldownService.getCooldownMillisLeft(sourcePlayer);
+        if (cooldownMillisLeft > 0L) {
+            long cooldownSecondsLeft = Math.max(1L, (long) Math.ceil(cooldownMillisLeft / 1000d));
+            sourcePlayer.sendSystemMessage(Component.translatable("chat.waystonesplayercall.teleport_cooldown", cooldownSecondsLeft).withStyle(ChatFormatting.GOLD));
+            return;
+        }
+
+        int experienceCost = PlayerTeleportCostService.calculateExperienceCost(sourcePlayer, targetPlayer);
+        if (!PlayerTeleportCostService.canAfford(sourcePlayer, experienceCost)) {
+            return;
+        }
+
         ServerLevel targetLevel = (ServerLevel) targetPlayer.level();
         boolean success = sourcePlayer.teleportTo(
                 targetLevel,
@@ -78,6 +94,10 @@ public record ServerboundTeleportToPlayerPacket(UUID targetPlayerUuid) implement
             sourcePlayer.sendSystemMessage(Component.translatable("chat.waystonesplayercall.teleport_failed").withStyle(ChatFormatting.RED));
             return;
         }
+
+        PlayerTeleportCostService.consume(sourcePlayer, experienceCost);
+        PlayerTeleportCooldownService.startCooldown(sourcePlayer);
+        sourcePlayer.getCooldowns().addCooldown(new ItemStack(ModItems.PLAYER_CALL.get()), PlayerTeleportCooldownService.COOLDOWN_TICKS);
 
         sourcePlayer.setYHeadRot(targetPlayer.getYHeadRot());
         sourcePlayer.closeContainer();

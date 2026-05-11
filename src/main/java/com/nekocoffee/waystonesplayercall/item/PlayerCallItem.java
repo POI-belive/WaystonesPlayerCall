@@ -1,9 +1,11 @@
 package com.nekocoffee.waystonesplayercall.item;
 
+import com.nekocoffee.waystonesplayercall.core.PlayerTeleportCooldownService;
 import com.nekocoffee.waystonesplayercall.menu.ModMenus;
 import com.nekocoffee.waystonesplayercall.menu.PlayerSelectionMenu;
 import com.nekocoffee.waystonesplayercall.network.payload.PlayerSelectionEntry;
 import com.nekocoffee.waystonesplayercall.util.PlayerListProvider;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -27,6 +29,13 @@ public class PlayerCallItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.SUCCESS;
+        }
+
+        long cooldownMillisLeft = PlayerTeleportCooldownService.getCooldownMillisLeft(serverPlayer);
+        if (cooldownMillisLeft > 0L) {
+            long cooldownSecondsLeft = Math.max(1L, (long) Math.ceil(cooldownMillisLeft / 1000d));
+            serverPlayer.sendSystemMessage(Component.translatable("chat.waystonesplayercall.teleport_cooldown", cooldownSecondsLeft).withStyle(ChatFormatting.GOLD));
+            return InteractionResult.FAIL;
         }
 
         List<PlayerSelectionEntry> entries = PlayerListProvider.getOnlinePlayers(serverPlayer);

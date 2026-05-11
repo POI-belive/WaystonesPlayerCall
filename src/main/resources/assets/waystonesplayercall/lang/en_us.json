@@ -6,6 +6,7 @@
   "gui.waystonesplayercall.player_selection.previous_page": "Previous",
   "gui.waystonesplayercall.player_selection.next_page": "Next",
   "chat.waystonesplayercall.player_not_found": "That player is no longer online.",
+  "chat.waystonesplayercall.teleport_cooldown": "You must wait %s seconds before teleporting again.",
   "chat.waystonesplayercall.teleport_failed": "Teleport failed.",
   "chat.waystonesplayercall.teleported_to_player": "Teleported to %s."
 }
