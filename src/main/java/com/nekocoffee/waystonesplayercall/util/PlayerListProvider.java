@@ -1,6 +1,7 @@
 package com.nekocoffee.waystonesplayercall.util;
 
 import com.nekocoffee.waystonesplayercall.network.payload.PlayerSelectionEntry;
+import com.nekocoffee.waystonesplayercall.store.PlayerTeleportSettings;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -19,7 +20,8 @@ public class PlayerListProvider {
                         player.getUUID(),
                         player.getName().getString(),
                         player.level().dimension().identifier(),
-                        player.blockPosition()
+                        player.blockPosition(),
+                        PlayerTeleportSettings.getEffectiveRequestMode(player)
                 ))
                 .toList();
     }

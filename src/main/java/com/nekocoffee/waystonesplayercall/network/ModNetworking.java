@@ -13,5 +13,10 @@ public class ModNetworking {
                 ServerboundTeleportToPlayerPacket.STREAM_CODEC,
                 ServerboundTeleportToPlayerPacket::handle
         );
+        registrar.playToServer(
+                ServerboundSetTeleportRequestModePacket.TYPE,
+                ServerboundSetTeleportRequestModePacket.STREAM_CODEC,
+                ServerboundSetTeleportRequestModePacket::handle
+        );
     }
 }

@@ -1,10 +1,11 @@
 package com.nekocoffee.waystonesplayercall.network;
 
 import com.nekocoffee.waystonesplayercall.WaystonesPlayerCall;
-import com.nekocoffee.waystonesplayercall.core.PlayerTeleportCooldownService;
-import com.nekocoffee.waystonesplayercall.core.PlayerTeleportCostService;
-import com.nekocoffee.waystonesplayercall.item.ModItems;
+import com.nekocoffee.waystonesplayercall.core.PlayerTeleportExecutor;
+import com.nekocoffee.waystonesplayercall.core.PlayerTeleportRequestManager;
 import com.nekocoffee.waystonesplayercall.menu.PlayerSelectionMenu;
+import com.nekocoffee.waystonesplayercall.store.PlayerTeleportSettings;
+import com.nekocoffee.waystonesplayercall.store.TeleportRequestMode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -13,14 +14,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.Set;
 import java.util.UUID;
 
 public record ServerboundTeleportToPlayerPacket(UUID targetPlayerUuid) implements CustomPacketPayload {
@@ -66,44 +62,14 @@ public record ServerboundTeleportToPlayerPacket(UUID targetPlayerUuid) implement
             return;
         }
 
-        long cooldownMillisLeft = PlayerTeleportCooldownService.getCooldownMillisLeft(sourcePlayer);
-        if (cooldownMillisLeft > 0L) {
-            long cooldownSecondsLeft = Math.max(1L, (long) Math.ceil(cooldownMillisLeft / 1000d));
-            sourcePlayer.sendSystemMessage(Component.translatable("chat.waystonesplayercall.teleport_cooldown", cooldownSecondsLeft).withStyle(ChatFormatting.GOLD));
+        TeleportRequestMode requestMode = PlayerTeleportSettings.getEffectiveRequestMode(targetPlayer);
+        if (requestMode == TeleportRequestMode.DENY_ALL) {
             return;
+        } else if (requestMode == TeleportRequestMode.ASK_EACH) {
+            PlayerTeleportRequestManager.create(sourcePlayer, targetPlayer);
+        } else {
+            PlayerTeleportExecutor.teleportToPlayer(sourcePlayer, targetPlayer);
         }
-
-        int experienceCost = PlayerTeleportCostService.calculateExperienceCost(sourcePlayer, targetPlayer);
-        if (!PlayerTeleportCostService.canAfford(sourcePlayer, experienceCost)) {
-            return;
-        }
-
-        ServerLevel targetLevel = (ServerLevel) targetPlayer.level();
-        boolean success = sourcePlayer.teleportTo(
-                targetLevel,
-                targetPlayer.getX(),
-                targetPlayer.getY(),
-                targetPlayer.getZ(),
-                Set.of(),
-                targetPlayer.getYRot(),
-                targetPlayer.getXRot(),
-                false
-        );
-
-        if (!success) {
-            sourcePlayer.sendSystemMessage(Component.translatable("chat.waystonesplayercall.teleport_failed").withStyle(ChatFormatting.RED));
-            return;
-        }
-
-        PlayerTeleportCostService.consume(sourcePlayer, experienceCost);
-        PlayerTeleportCooldownService.startCooldown(sourcePlayer);
-        sourcePlayer.getCooldowns().addCooldown(new ItemStack(ModItems.PLAYER_CALL.get()), PlayerTeleportCooldownService.COOLDOWN_TICKS);
-
-        sourcePlayer.setYHeadRot(targetPlayer.getYHeadRot());
-        sourcePlayer.closeContainer();
-        sourcePlayer.level().playSound(null, sourcePlayer.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.1f, 1f);
-        targetLevel.playSound(null, targetPlayer.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.1f, 1f);
-        sourcePlayer.sendSystemMessage(Component.translatable("chat.waystonesplayercall.teleported_to_player", targetPlayer.getDisplayName()).withStyle(ChatFormatting.GREEN));
     }
 
     @Override

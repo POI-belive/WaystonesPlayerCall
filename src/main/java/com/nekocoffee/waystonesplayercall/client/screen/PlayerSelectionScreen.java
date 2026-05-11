@@ -2,8 +2,10 @@ package com.nekocoffee.waystonesplayercall.client.screen;
 
 import com.nekocoffee.waystonesplayercall.core.PlayerTeleportCostService;
 import com.nekocoffee.waystonesplayercall.menu.PlayerSelectionMenu;
+import com.nekocoffee.waystonesplayercall.network.ServerboundSetTeleportRequestModePacket;
 import com.nekocoffee.waystonesplayercall.network.ServerboundTeleportToPlayerPacket;
 import com.nekocoffee.waystonesplayercall.network.payload.PlayerSelectionEntry;
+import com.nekocoffee.waystonesplayercall.store.TeleportRequestMode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -44,12 +46,15 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
     private EditBox searchBox;
     private Button previousPageButton;
     private Button nextPageButton;
+    private Button requestModeButton;
+    private TeleportRequestMode requestMode;
     private int pageOffset;
     private int buttonsPerPage;
 
     public PlayerSelectionScreen(PlayerSelectionMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         filteredPlayers = new ArrayList<>(menu.getPlayers());
+        requestMode = menu.getRequestMode();
         imageWidth = 270;
         imageHeight = 200;
     }
@@ -72,6 +77,11 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
             updateList();
         });
         addRenderableWidget(searchBox);
+        requestModeButton = Button.builder(requestModeLabel(), button -> cycleRequestMode())
+                .pos(width / 2 + 104, topPos + HEADER_HEIGHT - 24)
+                .size(20, 20)
+                .build();
+        addRenderableWidget(requestModeButton);
         updateList();
     }
 
@@ -100,7 +110,8 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
             PlayerButton button = new PlayerButton(width / 2 - BUTTON_WIDTH / 2, y, entry, buttonWidget -> selectPlayer(entry));
             Player player = Minecraft.getInstance().player;
             if (player != null) {
-                button.active = PlayerTeleportCostService.canAfford(player, PlayerTeleportCostService.calculateExperienceCost(player, entry));
+                button.active = entry.requestMode() != TeleportRequestMode.DENY_ALL
+                        && PlayerTeleportCostService.canAfford(player, PlayerTeleportCostService.calculateExperienceCost(player, entry));
             }
             addPlayerListWidget(button);
             y += ENTRY_HEIGHT;
@@ -125,6 +136,21 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
     private void addPlayerListWidget(Button button) {
         playerListWidgets.add(button);
         addRenderableWidget(button);
+    }
+
+    private void cycleRequestMode() {
+        requestMode = requestMode.next();
+        menu.setRequestMode(requestMode);
+        requestModeButton.setMessage(requestModeLabel());
+        ClientPacketDistributor.sendToServer(new ServerboundSetTeleportRequestModePacket(requestMode));
+    }
+
+    private Component requestModeLabel() {
+        return switch (requestMode) {
+            case ACCEPT_ALL -> Component.literal("A").withStyle(ChatFormatting.GREEN);
+            case DENY_ALL -> Component.literal("D").withStyle(ChatFormatting.RED);
+            case ASK_EACH -> Component.literal("?").withStyle(ChatFormatting.YELLOW);
+        };
     }
 
     private void selectPlayer(PlayerSelectionEntry entry) {
@@ -190,6 +216,20 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
 
             Player player = Minecraft.getInstance().player;
             if (player != null) {
+                if (entry.requestMode() == TeleportRequestMode.DENY_ALL) {
+                    guiGraphics.drawString(Minecraft.getInstance().font, "X", getX() + 6, getY() + 6, 0xFFFF5555);
+                    if (isHovered()) {
+                        guiGraphics.setTooltipForNextFrame(Minecraft.getInstance().font,
+                                List.of(Component.translatable("gui.waystonesplayercall.player_selection.denied_tooltip")),
+                                java.util.Optional.empty(),
+                                mouseX,
+                                mouseY);
+                    }
+                    return;
+                } else if (entry.requestMode() == TeleportRequestMode.ASK_EACH) {
+                    guiGraphics.drawString(Minecraft.getInstance().font, "?", getX() + 6, getY() + 6, 0xFFFFFF55);
+                }
+
                 int cost = PlayerTeleportCostService.calculateExperienceCost(player, entry);
                 int levels = PlayerTeleportCostService.calculateLevelCostFromExperiencePoints(player, cost);
                 if (levels > 0) {
