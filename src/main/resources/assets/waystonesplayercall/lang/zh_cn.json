@@ -3,6 +3,8 @@
   "item.waystonesplayercall.player_call": "玩家传唤石",
   "container.waystonesplayercall.player_selection": "选择玩家",
   "gui.waystonesplayercall.player_selection.no_players_online": "当前没有其他在线玩家。",
+  "gui.waystonesplayercall.player_selection.previous_page": "上一页",
+  "gui.waystonesplayercall.player_selection.next_page": "下一页",
   "chat.waystonesplayercall.player_not_found": "该玩家已不在线。",
   "chat.waystonesplayercall.teleport_failed": "传送失败。",
   "chat.waystonesplayercall.teleported_to_player": "已传送到 %s。"
