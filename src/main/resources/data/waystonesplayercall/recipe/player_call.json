@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:crying_obsidian",
+    "B": "minecraft:quartz",
+    "C": "minecraft:soul_torch",
+    "D": "waystones:warp_stone",
+    "E": "minecraft:compass"
+  },
+  "pattern": [
+    "ACA",
+    "BDB",
+    "AEA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "waystonesplayercall:player_call"
+  }
+}

@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -46,7 +47,7 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
     private EditBox searchBox;
     private Button previousPageButton;
     private Button nextPageButton;
-    private Button requestModeButton;
+    private RequestModeButton requestModeButton;
     private TeleportRequestMode requestMode;
     private int pageOffset;
     private int buttonsPerPage;
@@ -77,10 +78,7 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
             updateList();
         });
         addRenderableWidget(searchBox);
-        requestModeButton = Button.builder(requestModeLabel(), button -> cycleRequestMode())
-                .pos(width / 2 + 104, topPos + HEADER_HEIGHT - 24)
-                .size(20, 20)
-                .build();
+        requestModeButton = new RequestModeButton(width / 2 + 104, topPos + HEADER_HEIGHT - 24, requestMode, button -> cycleRequestMode());
         addRenderableWidget(requestModeButton);
         updateList();
     }
@@ -141,15 +139,15 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
     private void cycleRequestMode() {
         requestMode = requestMode.next();
         menu.setRequestMode(requestMode);
-        requestModeButton.setMessage(requestModeLabel());
+        requestModeButton.setMode(requestMode);
         ClientPacketDistributor.sendToServer(new ServerboundSetTeleportRequestModePacket(requestMode));
     }
 
-    private Component requestModeLabel() {
-        return switch (requestMode) {
-            case ACCEPT_ALL -> Component.literal("A").withStyle(ChatFormatting.GREEN);
-            case DENY_ALL -> Component.literal("D").withStyle(ChatFormatting.RED);
-            case ASK_EACH -> Component.literal("?").withStyle(ChatFormatting.YELLOW);
+    private static Component requestModeName(TeleportRequestMode mode) {
+        return switch (mode) {
+            case ACCEPT_ALL -> Component.translatable("gui.waystonesplayercall.player_selection.mode.accept_all");
+            case DENY_ALL -> Component.translatable("gui.waystonesplayercall.player_selection.mode.deny_all");
+            case ASK_EACH -> Component.translatable("gui.waystonesplayercall.player_selection.mode.ask_each");
         };
     }
 
@@ -241,6 +239,45 @@ public class PlayerSelectionScreen extends AbstractContainerScreen<PlayerSelecti
                     }
                 }
             }
+        }
+    }
+
+    private static class RequestModeButton extends Button {
+        private static final Identifier ACCEPT_SPRITE = Identifier.withDefaultNamespace("pending_invite/accept");
+        private static final Identifier DENY_SPRITE = Identifier.withDefaultNamespace("container/beacon/cancel");
+        private static final Identifier ASK_SPRITE = Identifier.withDefaultNamespace("icon/info");
+
+        private TeleportRequestMode mode;
+
+        private RequestModeButton(int x, int y, TeleportRequestMode mode, OnPress onPress) {
+            super(x, y, 20, 20, requestModeName(mode), onPress, Button.DEFAULT_NARRATION);
+            setMode(mode);
+        }
+
+        private void setMode(TeleportRequestMode mode) {
+            this.mode = mode;
+            setMessage(requestModeName(mode));
+            setTooltip(Tooltip.create(Component.translatable(
+                    "gui.waystonesplayercall.player_selection.mode.tooltip",
+                    requestModeName(mode),
+                    requestModeName(mode.next())
+            )));
+        }
+
+        @Override
+        protected void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+            renderDefaultSprite(guiGraphics);
+            Identifier sprite = switch (mode) {
+                case ACCEPT_ALL -> ACCEPT_SPRITE;
+                case DENY_ALL -> DENY_SPRITE;
+                case ASK_EACH -> ASK_SPRITE;
+            };
+            int color = switch (mode) {
+                case ACCEPT_ALL -> 0xFF7CFF7C;
+                case DENY_ALL -> 0xFFFF7070;
+                case ASK_EACH -> 0xFFFFFF70;
+            };
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX() + 2, getY() + 2, 16, 16, color);
         }
     }
 }

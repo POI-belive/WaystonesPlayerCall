@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_warp_stone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "waystones:warp_stone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "waystonesplayercall:player_call"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_warp_stone"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "waystonesplayercall:player_call"
+    ]
+  }
+}
